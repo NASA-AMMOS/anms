@@ -26,3 +26,5 @@ modules:
 - name: simp/fips
   version_requirement: ">=0.5.2"
 - name: simp/crypto_policy
+- name: puppetlabs/augeas_core
+  version_requirement: ">= 1.1.0 < 2.0.0"
