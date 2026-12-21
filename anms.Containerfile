@@ -103,7 +103,7 @@ ENV NODE_OPTIONS=--use-openssl-ca
 # Install System Level Dependencies
 # Yarn cannot be installed via RPM because of FIPS-mode restrictions
 # RUN curl -fsSL https://rpm.nodesource.com/setup_22.x | bash -
-ADD --checksum=sha256:b0ed2b9b66002e7ee802e8777cf3a92b25f1ecc0129812dc6f59a43a536810cc https://rpm.nodesource.com/setup_22.x /tmp/setup_22.x
+ADD --checksum=sha256:5192f79bed2ba67a3d8f7c680b029b827efa1ef7332a84d08e9e31a94e599734 https://rpm.nodesource.com/setup_22.x /tmp/setup_22.x
 RUN bash /tmp/setup_22.x && \
     rm /tmp/setup_22.x
 RUN --mount=type=cache,target=/var/cache/yum \
