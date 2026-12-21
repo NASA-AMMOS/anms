@@ -23,11 +23,15 @@
 
 import io
 import json
+import os
 import unittest
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, patch
 
 from starlette.datastructures import Headers, UploadFile
+
+# The application creates its OpenSearch client while route modules import.
+os.environ.setdefault("ANMS_CORE_OPENSEARCH_AUTH_PASSWORD", "test-password")
 
 from anms.routes.adms import adm
 
