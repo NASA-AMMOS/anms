@@ -39,6 +39,10 @@ jobs:
           FAIL_SRC=0
           ruff format --check . || FAIL_SRC=$?
 
+      - name: Run unit tests
+        working-directory: anms-core
+        run: python3 -m unittest discover -s test -v
+
   anms-core_integration-test:
     runs-on: ubuntu-24.04
     env:

@@ -41,6 +41,7 @@ from anms.routes.adms.adm_compare import (AdmCompare)
 from anms.shared.opensearch_logger import OpenSearchLogger
 
 from anms.shared.transmogrifier import TRANSMORGIFIER
+from anms.shared.sql_validate import validate_sql
 from anms.models.relational import get_async_session
 from anms.components.schemas.adm import DataModelSchema
 import ace
@@ -214,6 +215,12 @@ async def update_adm(file: UploadFile, request: Request):
             # execute generated Sql
             queries = string_buffer.getvalue()
             # validating the queries is safe/ has no sql injection
+            try:
+                validate_sql(queries)
+            except ValueError as err:
+                status_code = status.HTTP_400_BAD_REQUEST
+                message = f"{info_message} adm error: {err}"
+                raise Exception(message)
 
             try:
                 async with get_async_session() as session:
