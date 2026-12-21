@@ -213,12 +213,15 @@ async def update_adm(file: UploadFile, request: Request):
 
             # execute generated Sql
             queries = string_buffer.getvalue()
+            # validating the queries is safe/ has no sql injection
+
             try:
                 async with get_async_session() as session:
                     await session.execute(queries)
                     await session.commit()
                 logger.info(f"{info_message} adm to database:  {adm_file.norm_name} successfully")
             except Exception as err:
+                # looking at what is returned to the user when a user is encountered
                 logger.error(f"{sql_dialect} execution error: {err.args}")
                 details = err.args[0].split("\n")
                 specific_detail = details[-1].replace("DETAIL:", "").strip()
