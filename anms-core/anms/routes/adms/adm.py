@@ -173,7 +173,7 @@ async def update_adm(file: UploadFile, request: Request):
                         data_rec,_ = await AdmData.get(data_model_rec.data_model_id,session )
                         if data_rec == None:
                             logger.warning("ADM not in DB can't compare")
-                    
+
                 # Compare with existing adm
                 if data_rec:
                     # Compare old and new contents
@@ -192,7 +192,7 @@ async def update_adm(file: UploadFile, request: Request):
                         message = "Duplicate ADM add attempted"
                         status_code = status.HTTP_400_BAD_REQUEST
                         response = JSONResponse(status_code=status_code,
-                                                content={"message": message, "error_details": error_details})
+                                                content={"message": message, "error_details": "an internal error occurred"})
                         return response
 
             # Update to database
@@ -264,7 +264,7 @@ async def update_adm(file: UploadFile, request: Request):
                 status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
 
             error_details = comp.get_errors()
-            logger.error(message)
+            logger.error(f"{message}, {error_details}" )
             traceback.print_exc()
-    response = JSONResponse(status_code=status_code, content={"message": message, "error_details": error_details})
+    response = JSONResponse(status_code=status_code, content={"message": message, "error_details": "an internal error occurred"})
     return response
