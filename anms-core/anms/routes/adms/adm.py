@@ -259,7 +259,7 @@ async def update_adm(file: UploadFile, request: Request):
             message = f"{info_message} adm:  {adm_file.norm_name} successfully"
             logger.info(message)
         except Exception as err:
-            if status_code <= status.HTTP_400_BAD_REQUEST:
+            if status_code < status.HTTP_400_BAD_REQUEST:
                 message = f"Failed to process file {file.filename}. Error: {err.args}"
                 status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
 

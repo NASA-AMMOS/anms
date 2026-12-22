@@ -21,19 +21,30 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 
-import io
 import json
 import os
+import sys
+import types
 import unittest
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, patch
 
-from starlette.datastructures import Headers, UploadFile
-
 # The application creates its OpenSearch client while route modules import.
-os.environ.setdefault("ANMS_CORE_OPENSEARCH_AUTH_PASSWORD", "test-password")
+os.environ.setdefault("OPENSEARCH_INITIAL_ADMIN_PASSWORD", "test-password")
 
-from anms.routes.adms import adm
+
+class FakeTransmorgifier:
+    """Transcoder double that prevents database access during route import."""
+
+    def reload(self, adm_name):
+        pass
+
+
+transmogrifier = types.ModuleType("anms.shared.transmogrifier")
+transmogrifier.TRANSMORGIFIER = FakeTransmorgifier()
+sys.modules["anms.shared.transmogrifier"] = transmogrifier
+
+from anms.routes.adms import adm  # noqa: E402
 
 
 class FakeAdmFile:
@@ -42,6 +53,19 @@ class FakeAdmFile:
     norm_name = "malicious-adm"
     ns_model_enum = 9999
     ns_org_name = "example"
+
+
+class FakeUploadFile:
+    """Minimal upload representation consumed by the ADM route."""
+
+    content_type = "application/yang"
+    filename = "malicious-adm.yang"
+
+    def __init__(self, contents):
+        self.contents = contents
+
+    async def read(self):
+        return self.contents
 
 
 class FakeAdmSet:
@@ -91,11 +115,7 @@ module malicious-adm {
   description "'); DROP TABLE users; --";
 }
 '''
-        upload = UploadFile(
-            file=io.BytesIO(malicious_yang),
-            filename="malicious-adm.yang",
-            headers=Headers({"content-type": "application/yang"}),
-        )
+        upload = FakeUploadFile(malicious_yang)
         session = AsyncMock()
 
         def session_factory():
