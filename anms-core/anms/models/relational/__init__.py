@@ -24,7 +24,6 @@
 
 import atexit
 import importlib
-import json
 import os
 import pkgutil
 import sys
@@ -33,19 +32,16 @@ from pathlib import Path
 from typing import Any, AsyncGenerator, Generator, Optional, Type
 
 import pydash
-from sqlalchemy import MetaData, create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.engine.url import URL
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.orm import (Query, Session, as_declarative, declared_attr,
-                            scoped_session, sessionmaker)
+from sqlalchemy.orm import Query, Session, as_declarative, declared_attr, scoped_session, sessionmaker
 from sqlalchemy.pool import QueuePool
 
-import paho.mqtt.client as mqtt
-
 from anms.shared.config import ConfigBuilder
-
 from anms.shared.opensearch_logger import OpenSearchLogger
+from anms.shared.sql_validate import validate_sql
 
 config = ConfigBuilder.get_config()
 logger = OpenSearchLogger(__name__).logger
@@ -249,3 +245,15 @@ def drop_orm():
         metadata.drop_all()
     except SQLAlchemyError as e:
         logger.error("SQLAlchemy Error", exc_info=e)
+
+
+@event.listens_for(engine, "before_cursor_execute")
+def check_sql(
+    conn,
+    cursor,
+    statement,
+    parameters,
+    context,
+    executemany
+):
+    validate_sql(statement)

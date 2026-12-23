@@ -41,6 +41,7 @@ from anms.routes.adms.adm_compare import (AdmCompare)
 from anms.shared.opensearch_logger import OpenSearchLogger
 
 from anms.shared.transmogrifier import TRANSMORGIFIER
+from anms.shared.sql_validate import validate_sql
 from anms.models.relational import get_async_session
 from anms.components.schemas.adm import DataModelSchema
 import ace
@@ -172,7 +173,7 @@ async def update_adm(file: UploadFile, request: Request):
                         data_rec,_ = await AdmData.get(data_model_rec.data_model_id,session )
                         if data_rec == None:
                             logger.warning("ADM not in DB can't compare")
-                    
+
                 # Compare with existing adm
                 if data_rec:
                     # Compare old and new contents
@@ -191,7 +192,7 @@ async def update_adm(file: UploadFile, request: Request):
                         message = "Duplicate ADM add attempted"
                         status_code = status.HTTP_400_BAD_REQUEST
                         response = JSONResponse(status_code=status_code,
-                                                content={"message": message, "error_details": error_details})
+                                                content={"message": message, "error_details": "an internal error occurred"})
                         return response
 
             # Update to database
@@ -213,12 +214,21 @@ async def update_adm(file: UploadFile, request: Request):
 
             # execute generated Sql
             queries = string_buffer.getvalue()
+            # validating the queries is safe/ has no sql injection
+            try:
+                validate_sql(queries)
+            except ValueError as err:
+                status_code = status.HTTP_400_BAD_REQUEST
+                message = f"{info_message} adm error: {err}"
+                raise Exception(message)
+
             try:
                 async with get_async_session() as session:
                     await session.execute(queries)
                     await session.commit()
                 logger.info(f"{info_message} adm to database:  {adm_file.norm_name} successfully")
             except Exception as err:
+                # looking at what is returned to the user when a user is encountered
                 logger.error(f"{sql_dialect} execution error: {err.args}")
                 details = err.args[0].split("\n")
                 specific_detail = details[-1].replace("DETAIL:", "").strip()
@@ -249,12 +259,12 @@ async def update_adm(file: UploadFile, request: Request):
             message = f"{info_message} adm:  {adm_file.norm_name} successfully"
             logger.info(message)
         except Exception as err:
-            if status_code <= status.HTTP_400_BAD_REQUEST:
+            if status_code < status.HTTP_400_BAD_REQUEST:
                 message = f"Failed to process file {file.filename}. Error: {err.args}"
                 status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
 
             error_details = comp.get_errors()
-            logger.error(message)
+            logger.error(f"{message}, {error_details}" )
             traceback.print_exc()
-    response = JSONResponse(status_code=status_code, content={"message": message, "error_details": error_details})
+    response = JSONResponse(status_code=status_code, content={"message": message, "error_details": "an internal error occurred"})
     return response
