@@ -21,17 +21,10 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from urllib.parse import urlparse
 
-from fastapi import APIRouter, status
-from fastapi.params import Depends
-from fastapi.requests import Request
-from fastapi.responses import RedirectResponse
+from fastapi import APIRouter
 
 from anms.asgi.helpers import ModifiedJinja2Templates
-from anms.components.injects import SessionContainer
-from anms.components.schemas import AppMainTemplate
-from anms.models.relational import get_async_session
 from anms.shared.config_utils import ConfigBuilder
 from anms.shared.opensearch_logger import OpenSearchLogger
 

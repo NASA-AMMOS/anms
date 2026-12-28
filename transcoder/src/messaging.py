@@ -19,12 +19,14 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-import paho.mqtt.client as mqtt
 import logging
+
+import paho.mqtt.client as mqtt
+
 
 class Messaging:
     """ This is a wrapper for the mqtt client. """
-    
+
     def __init__(self, config, subscription = None, on_message = None, clientId = None):
         global on_connect
         self.config = config
@@ -50,8 +52,8 @@ class Messaging:
 
         if username is not None:
             self.client.username_pw_set(username, password)
-            
-        
+
+
         port = config.get('port', '1883')
         if port.isnumeric():
             port = int(port)
@@ -60,11 +62,11 @@ class Messaging:
 
         host = config.get('host', defaultHost)
         if host == '':
-            host = defaultHost 
-        
+            host = defaultHost
+
         logging.basicConfig(level=logging.INFO)
         logging.info("Host: "+ host + " port: "+ str(port))
-        
+
 
         if host is None:
             raise Exception("Host must be defined in the config file or in the servers section.")
@@ -74,7 +76,7 @@ class Messaging:
             logging.error(err)
             logging.error("FAILED TO Connect to MQTT host {}:{}".format(host,port))
             raise Exception("FAILED TO Connect to MQTT host {}:{}".format(host,port))
-            
+
     def publish(self, topic, payload, qos = 0, retain = False):
         self.client.publish(topic, payload, qos, retain)
 

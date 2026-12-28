@@ -23,28 +23,27 @@
 Store new alerts into the database 
 """
 
-from anms.shared.config import ConfigBuilder
 from datetime import datetime
-from anms.shared.opensearch_logger import OpenSearchLogger
-from anms.models.relational import get_session
 
+from anms.models.relational import get_session
 from anms.models.relational.alert import Alert
 from anms.routes import alerts_ws
+from anms.shared.config import ConfigBuilder
+from anms.shared.opensearch_logger import OpenSearchLogger
 
 config = ConfigBuilder.get_config()
 LOGGER = OpenSearchLogger(__name__, log_console=True).logger
 
 async def store_alert(title: str, status: int, message: str):
-    
+
     with get_session() as session:
-    # insert new alert into the database 
+    # insert new alert into the database
         now = datetime.now()
-        in_stm = Alert(title=title, status=status, message=message, created_at=now , updated_at=now)    
+        in_stm = Alert(title=title, status=status, message=message, created_at=now , updated_at=now)
         session.add(in_stm)
         session.commit()
-    
+
     # emit new websocket alert
     await alerts_ws.new_alert({"title":title, "status":status, "message":message, "created_at":now })
 
-                
-            
+

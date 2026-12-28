@@ -21,7 +21,6 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel
@@ -74,6 +73,5 @@ class AriValidationResponse(BaseModel):
     valid: bool
     error: Optional[str] = None
     parsed_ari: Optional[str] = None
-   
-    
-    
+
+

@@ -33,13 +33,13 @@ class RptEntryBase(BaseModel):
         arbitrary_types_allowed = True
 
     ari_rptset_id: Optional[int] = None
-    reference_time: Optional[datetime] = None 
-    mgr_time: Optional[datetime] = None 
+    reference_time: Optional[datetime] = None
+    mgr_time: Optional[datetime] = None
     nonce_cbor: Optional[str] = None
     agent_time: Optional[datetime] = None
     report_source: Optional[str] = None
     report_items: Optional[list] = None
-    
+
 # Shared properties
 class RptEntryFull(RptEntryBase):
     class Config:
@@ -48,9 +48,9 @@ class RptEntryFull(RptEntryBase):
 
     agent_id: Optional[int] = None
     ari_rptlist_id: Optional[int] = None
-    
-    
-    
+
+
+
 class RptEntryBaseInDBBase(RptEntryBase):
     class Config:
         orm_mode = True

@@ -22,16 +22,12 @@
 # subcontract 1658085.
 #
 import logging
-import sys
 from datetime import timedelta
 
 from sqlalchemy.orm import Session
-from tenacity import (after_log, before_log, retry, stop_after_attempt,
-                      wait_fixed)
+from tenacity import after_log, before_log, retry, stop_after_attempt, wait_fixed
 
-from anms.components import schemas
 from anms.models.relational import get_session
-from anms.models.relational.user import User
 from anms.shared.config_utils import ConfigBuilder
 from anms.shared.opensearch_logger import OpenSearchLogger
 

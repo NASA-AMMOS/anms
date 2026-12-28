@@ -21,9 +21,7 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from .flash import (FlashContainer, flash_messages_inject,
-                    flash_pristine_inject, flash_touched_inject)
+from .flash import FlashContainer, flash_messages_inject, flash_pristine_inject, flash_touched_inject
 from .relational import get_async_session_inject, get_session_inject
-from .security import (generate_csrf_token_inject,
-                       validate_csrf_token_form_inject)
+from .security import generate_csrf_token_inject, validate_csrf_token_form_inject
 from .session import SessionContainer

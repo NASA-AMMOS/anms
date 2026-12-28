@@ -19,5 +19,5 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from .transmogrifier import Transmogrifier
 from .messaging import Messaging
+from .transmogrifier import Transmogrifier

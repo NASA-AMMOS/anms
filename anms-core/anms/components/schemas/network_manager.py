@@ -25,6 +25,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+
 class NMBase(BaseModel):
     token: Optional[str] = None
     path: Optional[str] = "localhost:8089"

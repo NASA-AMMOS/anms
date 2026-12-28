@@ -25,6 +25,7 @@ import io
 import threading
 
 import ace
+
 from anms.models.relational import get_session
 from anms.shared.config_utils import ConfigBuilder
 from anms.shared.opensearch_logger import OpenSearchLogger
@@ -67,7 +68,7 @@ INNER JOIN adm ON adm_data.enumeration = adm.enumeration
                 _handle_adm(*row)
 
     LOGGER.info('ADMS present for: %s', LOCALDATA.adms.names())
-                
+
 def _handle_adm(data_model_name, timestamp, data):
     LOGGER.info('Handling ADM: %s', data_model_name)
     LOCALDATA.adms.load_from_data(io.BytesIO(data))

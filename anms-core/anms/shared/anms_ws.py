@@ -20,10 +20,9 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 
-from anms.shared.opensearch_logger import OpenSearchLogger
-
-
 from fastapi import FastAPI, WebSocket
+
+from anms.shared.opensearch_logger import OpenSearchLogger
 
 logger = OpenSearchLogger(__name__, log_console=True)
 app = FastAPI()

@@ -19,11 +19,9 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from enum import Enum
 from typing import Sequence
-from entity import Entity
 
-from ariParameter import AriParameter
+from entity import Entity
 
 
 class AmpAriObjParts(Entity):

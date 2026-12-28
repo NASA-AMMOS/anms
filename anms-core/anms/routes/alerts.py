@@ -23,9 +23,8 @@
 #
 from fastapi import APIRouter, status
 
-
-from anms.shared.opensearch_logger import OpenSearchLogger
 from anms.shared.manager_checker import MANAGER_CHECKER
+from anms.shared.opensearch_logger import OpenSearchLogger
 
 router = APIRouter(tags=["alerts"])
 logger = OpenSearchLogger(__name__, log_console=True)

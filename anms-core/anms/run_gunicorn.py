@@ -23,13 +23,12 @@
 
 import os
 import secrets
-import ssl
 import sys
+
 import gunicorn.app.base
 
 from anms.shared.config import ConfigBuilder
 from anms.shared.opensearch_logger import OpenSearchLogger
-
 
 config = ConfigBuilder.get_config()
 logger = OpenSearchLogger(__name__).logger

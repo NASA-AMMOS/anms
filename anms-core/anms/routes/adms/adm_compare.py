@@ -79,7 +79,7 @@ class AdmCompare:
     old_val = getattr(old_obj, attrname)
     new_val = getattr(new_obj, attrname)
     if len(old_val.items) != len(new_val.items):
-      self._add_err(old_obj, f'changed AC list size')
+      self._add_err(old_obj, 'changed AC list size')
     for old_ari, new_ari in zip(old_val.items, new_val.items):
       if not self._ari_equal(old_ari, new_ari):
         self._add_err(old_obj, f'changed #{old_ari.position + 1} ARI value from {old_ari} to {new_ari}')
@@ -95,7 +95,7 @@ class AdmCompare:
       old_val = getattr(old_obj, attrname)
       new_val = getattr(new_obj, attrname)
       if len(old_val.items) != len(new_val.items):
-        self._add_err(old_obj, f'changed type/name list size')
+        self._add_err(old_obj, 'changed type/name list size')
       for old_tn, new_tn in zip(old_val.items, new_val.items):
         if old_tn.type != new_tn.type:
           self._add_err(old_obj, f'changed #{old_tn.position + 1} type from {old_tn.type} to {new_tn.type}')

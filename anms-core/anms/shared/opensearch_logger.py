@@ -25,14 +25,14 @@
 import datetime
 import enum
 import logging
-import pydash as _
-from typing import Any, Dict, Optional, List
-
-from opensearchpy import OpenSearch
 import os
 import uuid
-from anms.components.schemas.logging import LoggingQueryResultsBase
+from typing import Any, Dict, List, Optional
 
+import pydash as _
+from opensearchpy import OpenSearch
+
+from anms.components.schemas.logging import LoggingQueryResultsBase
 from anms.shared.config import ConfigBuilder
 from anms.shared.logger import Logger
 

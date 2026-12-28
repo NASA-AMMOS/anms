@@ -39,7 +39,7 @@ class RoutesMapper(str, Enum):
 
     ari_api_prefix = posixpath.join(base_prefix, "ari") + "/"
 
-    
+
     reports_api_prefix = posixpath.join(base_prefix, "report") + "/"
 
     logging_api_prefix = posixpath.join(base_prefix, "logging") + "/"

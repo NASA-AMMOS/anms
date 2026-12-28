@@ -20,7 +20,6 @@
 # subcontract 1658085.
 #
 
-import io
 import json
 from threading import Lock
 
@@ -83,7 +82,7 @@ class ManagerChecker:
         curr_alerts = self.get_alerts()
         with self.lock:
             try:
-                # TODO enhancement compare manager known agents vs database known agents 
+                # TODO enhancement compare manager known agents vs database known agents
                 logger.info('checking agents list')
                 url = nm_url + "/agents"
                 async with httpx.AsyncClient() as client:

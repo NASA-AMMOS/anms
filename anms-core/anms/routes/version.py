@@ -22,9 +22,8 @@
 # subcontract 1658085.
 #
 import os
-from fastapi import APIRouter
-from fastapi import status
-from fastapi.responses import PlainTextResponse
+
+from fastapi import APIRouter, status
 from pydantic import BaseModel
 
 router = APIRouter(tags=["VERSION"])

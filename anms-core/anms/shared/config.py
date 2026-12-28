@@ -23,10 +23,8 @@
 #
 import logging
 import os
-import secrets
 from datetime import timedelta
 from pathlib import Path
-from urllib.parse import urljoin
 
 from .config_utils import AbstractConfig, ConfigBuilder
 
@@ -195,10 +193,10 @@ class BaseConfig(AbstractConfig):
     UI_API_BASE = "/api/"
 
 
-    #Transcoding 
+    #Transcoding
     Transcoder = "Internal"
 
-    #alert file 
+    #alert file
     ALERT_FILE = os.environ.get('ALERT_FILE', '/usr/local/share/anms/alerts.json')
 
     def on_finalized(self):

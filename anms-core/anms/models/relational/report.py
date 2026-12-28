@@ -21,17 +21,13 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from typing import Any
-from typing import Dict
+from typing import Any, Dict
 
-from anms.shared.transmogrifier import TRANSMORGIFIER
+from sqlalchemy import ARRAY, Column, DateTime, Integer, LargeBinary, orm
+
 from anms.models.relational import Model
-from sqlalchemy import Column
-from sqlalchemy import Integer
-from sqlalchemy import DateTime
-from sqlalchemy import ARRAY
-from sqlalchemy import LargeBinary
-from sqlalchemy import orm
+from anms.shared.transmogrifier import TRANSMORGIFIER
+
 
 # class for vw_ctrl_definition used for build ari
 class Report(Model):
@@ -45,12 +41,12 @@ class Report(Model):
     ari_rptlist_id	= Column(Integer)
     agent_time	    = Column( DateTime)
     report_source	= Column(LargeBinary)
-    report_items	= Column(ARRAY(LargeBinary) )#bytea[] NULL	
+    report_items	= Column(ARRAY(LargeBinary) )#bytea[] NULL
 
     # processing the raw cbor into an ari object
     @orm.reconstructor
     def init_on_load(self):
-        self.nonce_cbor =  TRANSMORGIFIER.transcode("0x"+getattr(self, 'nonce_cbor').hex())['uri']        
+        self.nonce_cbor =  TRANSMORGIFIER.transcode("0x"+getattr(self, 'nonce_cbor').hex())['uri']
         self.report_source =  TRANSMORGIFIER.transcode("0x"+getattr(self, 'report_source').hex())['uri']
         self.report_items =  [TRANSMORGIFIER.transcode("0x"+x.hex())['uri'] for x in getattr(self, 'report_items')]
 
@@ -62,7 +58,7 @@ class Report(Model):
                     'ari_rptset_id': getattr(self, 'ari_rptset_id'),
                     'reference_time': getattr(self, 'reference_time'),
                     'nonce_cbor': getattr(self, 'nonce_cbor'),
-                    'agent_id': getattr(self, 'agent_id'),       
+                    'agent_id': getattr(self, 'agent_id'),
                     'ari_rptlist_id': getattr(self, 'ari_rptlist_id'),
                     'agent_time': getattr(self, 'agent_time'),
                     'report_source': getattr(self, 'report_source'),

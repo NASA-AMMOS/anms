@@ -20,8 +20,8 @@
 # subcontract 1658085.
 #
 
+
 from entity import Entity
-from datetime import datetime
 
 
 class AmpAriObj(Entity):
@@ -48,7 +48,7 @@ class AmpAriObj(Entity):
         self.BAD = False
         if ari is None:
             self.BAD = True
-            
+
 
 
 

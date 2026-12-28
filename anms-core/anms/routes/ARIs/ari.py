@@ -25,34 +25,30 @@ import asyncio
 import io
 from typing import List, Optional
 
-from fastapi import Depends, APIRouter
-from fastapi import status, HTTPException
+import ace
+import ace.ari_cbor
+import ace.ari_text
+import ace.cborutil
+from cachetools import LFUCache
+from fastapi import APIRouter, Depends, status
 from fastapi_pagination import Page, Params
 from fastapi_pagination.ext.async_sqlalchemy import paginate
-from sqlalchemy import select, and_
+from sqlalchemy import and_, select
 from sqlalchemy.engine import Result
-
-import ace
-import ace.ari_text
-import ace.ari_cbor
-import ace.cborutil
 
 from anms.components.schemas import ARIs
 from anms.models.relational import get_async_session
 from anms.models.relational.actual_parameter import ActualParameter
 from anms.models.relational.ari import ARI
 from anms.models.relational.formal_parameter import FormalParameter
-
-
 from anms.shared.opensearch_logger import OpenSearchLogger
-from cachetools import LFUCache
 
 logger = OpenSearchLogger(__name__, log_console=True)
 
 router = APIRouter(tags=["ARIs"])
 
 #Note: this patch is needed due to bool('False') is True
-bool_convert = {"True": True, "False": False} 
+bool_convert = {"True": True, "False": False}
 async def _generate_aris(ari_id):
     obj_metadata_id, obj_id, actual = ari_id.split('.')
     stmt = select(ARI).where(and_(ARI.obj_metadata_id == int(obj_metadata_id), ARI.obj_id == int(obj_id), ARI.actual == bool_convert[actual]))
@@ -66,9 +62,9 @@ async def _generate_aris(ari_id):
             logger.info(f"_generate_aris ERROR: obj_metadata_id: {obj_metadata_id} obj_id: {obj_id}")
             logger.info(e)
             return None
-        
+
         if ari is not None:
-            if ari.parm_id is None and ari.actual: # has no paramterized 
+            if ari.parm_id is None and ari.actual: # has no paramterized
                 display = "ari://" + ari.namespace + "/" + ari.data_model_name + "/" + ari.type_name + "/" + ari.name
                 curr_ari = ari
                 curr_ari.display = display
@@ -80,14 +76,14 @@ async def _generate_aris(ari_id):
                     a_parm_values = []
                     actual_parameter: Result = await session.scalars(
                         select(ActualParameter).where(ActualParameter.ap_spec_id == ari.parm_id))
-                    
+
                     actual_param = actual_parameter.all()[0]
                     formal_param = actual_parameter.parameters.decode('utf-8').split(",")
                     type_names = []
                     param_names = []
-                    # TODO look at nested parameters 
+                    # TODO look at nested parameters
                     for param   in formal_param.split(','):
-                        param = param.upper()    
+                        param = param.upper()
                         param_split = param.split('/')
                         if len(param_split) > 1:
                             type_names.append('/'.join(param_split[:-1]))
@@ -96,8 +92,8 @@ async def _generate_aris(ari_id):
                         param_names.append(param_split[-1])
                     # value_set
                     a_parm_values = actual_param.value_set.decode('utf-8')
-                            
-                    results = "ari://" + ari.namespace + "/"  + ari.data_model_name + "/" + ari.type_name + "/" + ari.name 
+
+                    results = "ari://" + ari.namespace + "/"  + ari.data_model_name + "/" + ari.type_name + "/" + ari.name
                     if a_parm_values:
                         results = results+ "(" + a_parm_values + ")"
                     curr_ari = ari
@@ -112,9 +108,9 @@ async def _generate_aris(ari_id):
                     formal_param = formal_param.parameters.decode('utf-8')
                     type_names = []
                     param_names = []
-                    # TODO look at nested parameters 
+                    # TODO look at nested parameters
                     for param   in formal_param.split(','):
-                        param = param.upper() 
+                        param = param.upper()
                         param_split = param.split('/')
                         if len(param_split) > 1:
                             type_names.append('/'.join(param_split[:-1]))

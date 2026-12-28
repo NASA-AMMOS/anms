@@ -23,29 +23,27 @@
 #
 
 # External modules
-from fastapi import APIRouter, status, Request, HTTPException
-from fastapi.responses import JSONResponse
-from fastapi.encoders import jsonable_encoder
-from fastapi import UploadFile
-from pydantic import BaseModel
-from typing import List
 import io
 import traceback
+from typing import List
+
+import ace
+from camp.generators import create_sql
+from fastapi import APIRouter, HTTPException, Request, UploadFile, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 # Internal modules
-from sqlalchemy import delete,  and_
+from sqlalchemy import and_, delete
 
-from anms.models.relational.adms import (adm_data, data_model_view)
-
-from anms.routes.adms.adm_compare import (AdmCompare)
-from anms.shared.opensearch_logger import OpenSearchLogger
-
-from anms.shared.transmogrifier import TRANSMORGIFIER
-from anms.shared.sql_validate import validate_sql
-from anms.models.relational import get_async_session
 from anms.components.schemas.adm import DataModelSchema
-import ace
-from camp.generators import (create_sql)
+from anms.models.relational import get_async_session
+from anms.models.relational.adms import adm_data, data_model_view
+from anms.routes.adms.adm_compare import AdmCompare
+from anms.shared.opensearch_logger import OpenSearchLogger
+from anms.shared.sql_validate import validate_sql
+from anms.shared.transmogrifier import TRANSMORGIFIER
 
 # Helper function to check if a docker container image is up or not.
 
@@ -76,7 +74,7 @@ async def getall():
     async with get_async_session() as session:
         result = await DataModel.getall(session)
         if result == None:
-            message = f"DataModel view does not exist!"
+            message = "DataModel view does not exist!"
             response = JSONResponse(status_code=404, content={"message": message})
         else:
             response = jsonable_encoder(result)
@@ -238,7 +236,7 @@ async def update_adm(file: UploadFile, request: Request):
 
             try:
                 async with get_async_session() as session:
-                    # get data_model_id 
+                    # get data_model_id
                     data_model_rec = await DataModel.get(adm_file.ns_model_enum, adm_file.ns_org_name, session )
                     # Save the adm file of the new adm
                     data = {"enumeration": data_model_rec.data_model_id, "data": adm_file_contents}

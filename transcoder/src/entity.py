@@ -21,6 +21,7 @@
 #
 import json
 
+
 class Entity():
     """This is the base class for the model classes. It provides json serialization methods."""
 

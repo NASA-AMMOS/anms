@@ -21,17 +21,11 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from typing import Any, Optional
-from typing import Dict
+from typing import Any, Dict
 
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import Boolean, Column, Integer, LargeBinary, String
 
-from anms.models.relational import Model, get_async_session
-from sqlalchemy import Column, select, exc
-from sqlalchemy import Integer
-from sqlalchemy import String
-from sqlalchemy import Boolean
-from sqlalchemy import LargeBinary
+from anms.models.relational import Model
 from anms.shared.opensearch_logger import OpenSearchLogger
 
 logger = OpenSearchLogger(__name__).logger

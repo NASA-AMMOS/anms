@@ -19,14 +19,16 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
+import json
+import time
+from threading import *
+
 from paho import mqtt
+
 from anms.models.relational import get_session
 from anms.models.relational.transcoder_log import TranscoderLog
 from anms.shared.config_utils import ConfigBuilder
 from anms.shared.opensearch_logger import OpenSearchLogger
-import json
-from threading import *
-import time
 
 config = ConfigBuilder.get_config()
 logger = OpenSearchLogger(__name__).logger

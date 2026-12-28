@@ -20,7 +20,6 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from hashlib import new
 import logging
 
 from transmogrifier import Transmogrifier
@@ -31,9 +30,9 @@ def main():
     logging.info('Start of main.')
 
     transmogrifier =  Transmogrifier()
-    # loop for listening 
+    # loop for listening
     transmogrifier.loop()
-    
+
 
 if __name__ == '__main__':
     main()

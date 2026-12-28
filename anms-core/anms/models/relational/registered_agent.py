@@ -22,13 +22,9 @@
 # subcontract 1658085.
 #
 from datetime import datetime
-from typing import Any
-from typing import Dict
+from typing import Any, Dict
 
-from sqlalchemy import Column
-from sqlalchemy import DateTime
-from sqlalchemy import Integer
-from sqlalchemy import String
+from sqlalchemy import Column, DateTime, Integer, String
 
 from anms.models.relational import Model
 

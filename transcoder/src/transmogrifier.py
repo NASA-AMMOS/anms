@@ -23,14 +23,12 @@
 
 import configparser
 import logging
-import messaging
-
-from time import sleep
-from ampUri import AmpUri
-from ampAriObj import AmpAriObj
-from ariParameter import AriParameter
-from ampAriObjParts import AmpAriObjParts
 from datetime import datetime
+from time import sleep
+
+import messaging
+from ampAriObj import AmpAriObj
+from ampUri import AmpUri
 
 
 class Transmogrifier():
@@ -50,7 +48,7 @@ class Transmogrifier():
         # logging.info("Received message from core: %s", str(payload))
         # send message to codex
         client.publish('transcode/CodexFacing/Incoming', jsonString)
-        
+
         # returning result for testing
         return jsonString
 
@@ -64,7 +62,7 @@ class Transmogrifier():
         # logging.info("Received message from codex: %s", str(ampAriObj))
         # send message to core
         client.publish('transcode/CoreFacing/Incoming', ampAriObj.to_json())
-        
+
         # returning result for testing
         return jsonString
 
@@ -75,7 +73,7 @@ class Transmogrifier():
 
         self.coreMsgs = []
         self.codexMsgs = []
-        
+
         # setting up two clients one to core one to codex
         try:
             self.transcodeCoreFacingMessenger = messaging.Messaging(

@@ -23,9 +23,9 @@
 #
 from typing import Any, Dict
 
-from sqlalchemy import Column, String, Integer
+from sqlalchemy import Column, Integer, String
 
-from anms.models.relational import Model, get_async_session
+from anms.models.relational import Model
 
 
 class Invite(Model):
