@@ -41,14 +41,16 @@ RUN if [ -n "$INTERNAL_CERT_URL" ]; then \
 RUN dnf install -y epel-release && \
     crb enable
 RUN dnf install -y \
-        gcc g++ \
+        gcc g++ patch \
         cmake ninja-build ruby pkg-config \
         flex libfl-static bison pcre2-devel civetweb civetweb-devel openssl-devel cjson-devel libpq-devel systemd-devel && \
     echo "/usr/local/lib64" >/etc/ld.so.conf.d/local.conf && \
     ldconfig
 
 COPY deps/dtnma-tools/deps/QCBOR /usr/local/src/nm/deps/QCBOR
+COPY deps/dtnma-tools/deps/qcbor-increase-depth.patch /usr/local/src/nm/deps/
 RUN cd /usr/local/src/nm/deps/QCBOR && \
+    patch -p1 </usr/local/src/nm/deps/qcbor-increase-depth.patch && \
     cmake -S . -B build \
         -DCMAKE_BUILD_TYPE=Debug \
         -DBUILD_SHARED_LIBS=YES && \
