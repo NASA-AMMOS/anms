@@ -312,7 +312,7 @@ class Transmorgifier:
                 curs = db_conn.execute(
                     """\
 SELECT data_model.name, adm_data.updated_at, adm_data.data
-FROM adm_data 
+FROM adm_data
     INNER JOIN data_model ON adm_data.enumeration = data_model..data_model_id
 WHERE adm_name = ?
 """,
@@ -326,7 +326,7 @@ WHERE adm_name = ?
 
                 curs = db_conn.execute("""\
 SELECT data_model.name, adm_data.updated_at, adm_data.data
-FROM adm_data 
+FROM adm_data
     INNER JOIN data_model ON adm_data.enumeration = data_model.data_model_id
 """)
                 for row in curs.all():

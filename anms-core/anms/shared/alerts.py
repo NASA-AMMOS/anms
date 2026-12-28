@@ -20,7 +20,7 @@
 # subcontract 1658085.
 
 """
-Store new alerts into the database 
+Store new alerts into the database
 """
 
 from datetime import datetime

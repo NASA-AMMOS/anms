@@ -56,7 +56,7 @@ async def get_user(username: str):
   response = None
   async with get_async_session() as session:
       result = await User.get(username, session)
-      if result == None:
+      if result is None:
         message = f"{username} does not exist!"
         response = JSONResponse(status_code=404, content={"message": message})
       else:
@@ -76,7 +76,7 @@ async def create_user(data: UserBase, request: Request):
   #   return response
   #Check if username exist or email exist
   rows = await User.check_exist(data_dict["username"], data_dict["email"])
-  if rows == None:
+  if rows is None:
     response = JSONResponse(status_code=500, content={"message": "Internal Server Error"})
     return response
   elif len(rows) > 0:
@@ -100,7 +100,7 @@ async def create_user(data: UserBase, request: Request):
   async with get_async_session() as session:
     result = await User.add_user(create_values, session)
 
-    if result == None:
+    if result is None:
       response = JSONResponse(status_code=500, content={"message": "Internal Server Error"})
     else:
       username = data_dict.get("username", None)
@@ -119,7 +119,7 @@ async def update_user(username: str, data: UserUpdateBase):
 
   #Check if updating unique fields are used by other users
   rows = await User.check_exist(username, data_dict["email"])
-  if rows == None:
+  if rows is None:
     response = JSONResponse(status_code=500, content={"message": "Internal Server Error"})
     return response
   elif len(rows) > 0:

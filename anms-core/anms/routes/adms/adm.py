@@ -73,7 +73,7 @@ async def getall():
     # return True
     async with get_async_session() as session:
         result = await DataModel.getall(session)
-        if result == None:
+        if result is None:
             message = "DataModel view does not exist!"
             response = JSONResponse(status_code=404, content={"message": message})
         else:
@@ -165,11 +165,11 @@ async def update_adm(file: UploadFile, request: Request):
                 # get data_model_id
                 async with get_async_session() as session:
                     data_model_rec = await DataModel.get(adm_file.ns_model_enum, adm_file.ns_org_name, session )
-                    if data_model_rec == None:
+                    if data_model_rec is None:
                         logger.info("new ADM dont compare" )
                     else:
                         data_rec,_ = await AdmData.get(data_model_rec.data_model_id,session )
-                        if data_rec == None:
+                        if data_rec is None:
                             logger.warning("ADM not in DB can't compare")
 
                 # Compare with existing adm

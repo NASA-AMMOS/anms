@@ -37,7 +37,6 @@ def load_json():
 def test_transcoder_from_cbor(caplog):
     caplog.set_level('INFO')
     data = load_json()
-    results = []
     logging.basicConfig(level=logging.INFO)
     logging.info("%s",'Start of Test!')
     tm = transmogrifier.Transmogrifier()
@@ -70,7 +69,6 @@ def test_transcoder_from_cbor(caplog):
 def test_transcoder_from_uri(caplog):
     caplog.set_level('INFO')
     data = load_json()
-    results = []
     logging.basicConfig(level=logging.INFO)
     logging.info("%s",'Start of Test!')
     tm = transmogrifier.Transmogrifier()

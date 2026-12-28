@@ -73,7 +73,7 @@ class DataModel(Model):
 
         data_model_view_rows = result.all()
         data_model_views = None
-        if data_model_view_rows != None:
+        if data_model_view_rows is not None:
             data_model_views = [row['DataModel'] for row in data_model_view_rows]
 
         return data_model_views
@@ -103,8 +103,4 @@ class DataModel(Model):
     def __repr__(self) -> str:
         return self.as_dict().__repr__()
 
-    def as_dict(self) -> Dict[str, Any]:
-        dict_obj = {
-            c.name: getattr(self, c.name) for c in self.__table__.columns
-        }
-        return dict_obj
+

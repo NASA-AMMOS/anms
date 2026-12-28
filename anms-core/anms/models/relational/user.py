@@ -122,7 +122,7 @@ class User(Model):
             session: AsyncSession = None
     ) -> bool:
         '''
-        Username is controlled by other system and therefore cannot be updated. 
+        Username is controlled by other system and therefore cannot be updated.
         It is needed for querying purpose only
         '''
         stmt = update(cls).values(new_values).where(func.lower(cls.username) == func.lower(username)).execution_options(synchronize_session="fetch")

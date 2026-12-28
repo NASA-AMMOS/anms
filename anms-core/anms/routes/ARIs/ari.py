@@ -223,7 +223,7 @@ async def ari_by_name(obj_name: str):
 @router.post("/validate", status_code=status.HTTP_200_OK, response_model=ARIs.AriValidationResponse)
 def validate_ari(body: ARIs.AriValidationRequest):
     """Validate an ARI string using the ACE library parser.
-    
+
     Does not write to the database or perform nickname resolution.
     Used for live frontend validation feedback.
     """
