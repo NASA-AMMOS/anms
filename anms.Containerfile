@@ -411,7 +411,7 @@ RUN cd /usr/local/src/nm && \
 FROM anms-base AS amp-manager
 
 RUN --mount=type=cache,target=/var/cache/yum \
-    dnf install -y --setopt=install_weak_deps=False https://download.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm && \
+    dnf install -y --setopt=install_weak_deps=False https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm && \
     crb enable && \
     dnf install -y --setopt=install_weak_deps=False \
         pcre2 civetweb openssl-libs cjson libpq && \
