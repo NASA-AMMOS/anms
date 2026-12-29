@@ -30,7 +30,6 @@ import {AgentsService} from '../../../../store/modules/agents.service';
 import {MatButton} from '@angular/material/button';
 import {Component, Inject, inject, OnInit} from '@angular/core';
 import {ReportOption, Reports} from '../reports/reports';
-import {Crud, Operation} from '../crud/crud';
 
 export interface AgentInfo {
   agent_endpoint_uri: string;
@@ -49,7 +48,6 @@ export interface AgentInfo {
     MatButton,
     MatDialogTitle,
     Reports,
-    Crud,
   ],
   standalone: true,
   styleUrls: ['agent-modal.css']

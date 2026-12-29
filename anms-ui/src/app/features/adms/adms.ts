@@ -21,7 +21,7 @@
  */
 import {AfterViewInit, Component, inject} from '@angular/core';
 import {AdmService} from '../../store/modules/adm-service';
-import * as _ from 'lodash';
+import * as _ from 'lodash-es';
 import {FormsModule} from '@angular/forms';
 import {NotificationService} from '../../shared/notification.service';
 

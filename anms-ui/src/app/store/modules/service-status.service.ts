@@ -24,7 +24,7 @@ import {inject, Injectable, signal} from '@angular/core';
 import {throwError} from 'rxjs';
 import {catchError, finalize} from 'rxjs/operators';
 import {Constants} from '../../shared/constants';
-import * as _ from 'lodash';
+import * as _ from 'lodash-es';
 import {ApiService} from '../../shared/api.service';
 import {NotificationService } from '../../shared/notification.service';
 
