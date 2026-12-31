@@ -23,32 +23,24 @@
 #
 
 # for handling report set and exec set
-import ace
-
-
-from fastapi import APIRouter, Depends
-from fastapi import status
-from fastapi_pagination import Page, Params
-from fastapi_pagination.ext.async_sqlalchemy import paginate
-from anms.shared.transmogrifier import TRANSMORGIFIER
-
-from sqlalchemy import select, and_
-from sqlalchemy.engine import Result
-
+from datetime import datetime
 from typing import List
-
 from urllib.parse import unquote
 
-from anms.components.schemas import ARIs
+import ace
+from fastapi import APIRouter, Depends, status
+from fastapi_pagination import Page, Params
+from fastapi_pagination.ext.async_sqlalchemy import paginate
+from sqlalchemy import select
+from sqlalchemy.engine import Result
 
+from anms.components.schemas import ARIs
 from anms.models.relational import get_async_session
-from anms.models.relational.report import Report
 from anms.models.relational.const import Const
 from anms.models.relational.registered_agent import RegisteredAgent
-
+from anms.models.relational.report import Report
 from anms.shared.opensearch_logger import OpenSearchLogger
-
-from datetime import datetime
+from anms.shared.transmogrifier import TRANSMORGIFIER
 
 logger = OpenSearchLogger(__name__, log_console=True)
 
@@ -171,7 +163,7 @@ async def _source_from_id(agent_idx: int):
                 # compiling same URI that have been stored with or without NN
                 curr_uri = TRANSMORGIFIER.transcode("0x" + x.hex())
                 hold.setdefault(curr_uri["uri"], []).append(x.hex())
-        
+
         for ari,cbor in hold.items():
             res.append(
                     {

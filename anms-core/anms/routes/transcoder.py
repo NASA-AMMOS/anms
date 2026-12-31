@@ -19,20 +19,18 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-import requests
-import time
 import asyncio
+import time
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, status, HTTPException
+import requests
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi_pagination import Page, Params
 from fastapi_pagination.ext.async_sqlalchemy import paginate
-
-from sqlalchemy import select, or_, desc
-from anms.models.relational import get_session
+from sqlalchemy import desc, or_, select
 
 from anms.components.schemas import TranscoderLog as TL
-from anms.models.relational import get_async_session, nm_url
+from anms.models.relational import get_async_session, get_session, nm_url
 from anms.models.relational.transcoder_log import TranscoderLog
 from anms.shared.opensearch_logger import OpenSearchLogger
 from anms.shared.transmogrifier import TRANSMORGIFIER

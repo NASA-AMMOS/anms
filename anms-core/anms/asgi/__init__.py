@@ -23,16 +23,14 @@
 #
 import itertools
 import logging
-from typing import Callable, Optional, Sequence, Union
+from typing import Callable, Optional, Sequence
 
 from fastapi import FastAPI
-from fastapi.exception_handlers import (http_exception_handler,
-                                        request_validation_exception_handler)
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError, StarletteHTTPException
-from fastapi.openapi.docs import (get_redoc_html, get_swagger_ui_html,
-                                  get_swagger_ui_oauth2_redirect_html)
+from fastapi.openapi.docs import get_swagger_ui_oauth2_redirect_html
 from fastapi.requests import Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi_pagination import add_pagination
 
@@ -80,12 +78,9 @@ class FastApiApp(object):
         # Todo: Move to cls init arg?
         pyppeteer_loggers = ("pyppeteer",)
         uvicorn_loggers = ("uvicorn.error",)  # "uvicorn.access", "uvicorn.asgi",)
-        gunicorn_loggers = ("gunicorn.error", "gunicorn.access",)
-        fastapi_loggers = ("fastapi",)
         for logger_name in itertools.chain(pyppeteer_loggers, uvicorn_loggers):
             third_party_logger = logging.getLogger(logger_name)
             third_party_logger.handlers = logger.handlers
-        pass
 
     def register_handlers(self) -> None:
 

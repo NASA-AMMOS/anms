@@ -24,8 +24,7 @@
 from datetime import datetime
 from typing import Any, Dict, Optional
 
-from sqlalchemy import (LargeBinary, DateTime, Integer, Column, select, update)
-from sqlalchemy import exc
+from sqlalchemy import Column, DateTime, Integer, LargeBinary, exc, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from anms.models.relational import Model, get_async_session
@@ -58,10 +57,8 @@ class AdmData(Model):
             session: AsyncSession = None
     ) -> Optional["AdmData"]:
 
-        created_session = False
         if session is None:
             session = get_async_session()
-            created_session = True
 
         try:
             admdata = AdmData()

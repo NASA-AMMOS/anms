@@ -21,16 +21,15 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from fastapi import APIRouter, status
-import requests
-import json
 import socket
 import subprocess
+
+import requests
+from fastapi import APIRouter, status
 from pydantic import BaseModel
 
 from anms.models.relational import nm_url
 from anms.shared.opensearch_logger import OpenSearchLogger
-
 
 router = APIRouter(tags=["SYS_STATUS"])
 logger = OpenSearchLogger(__name__).logger
@@ -87,7 +86,7 @@ def get_containers_status():
       except requests.RequestException as err:
         logger.warning("%s: URL %s failed to reach with error %s", name, url, err)
         statuses[name] = "not-running"
-        
+
     elif "tcp_port" in container:
       port = container['tcp_port']
       try:
@@ -107,7 +106,7 @@ def get_containers_status():
       # If no other check defined, test that host can be pinged
       try:
         cmd = ["ping", "-c1", f"-W{timeout}", hostname]
-        
+
         # Capturing output to suppress it (otherwise it floods system log)
         result = subprocess.run(cmd, shell=False, stdout=subprocess.DEVNULL, text=True)
         if result.returncode == 0:
@@ -118,7 +117,7 @@ def get_containers_status():
       except Exception as err:
         logger.warning("%s: Error pinging %s: %s", name, hostname, err)
         statuses[name] = "not-running"
-        
+
   return statuses
 
 class Address(BaseModel):

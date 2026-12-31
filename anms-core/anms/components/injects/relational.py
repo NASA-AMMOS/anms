@@ -28,7 +28,6 @@ from sqlalchemy.orm import Session
 
 from anms.models.relational import async_session_factory, session_factory
 
-
 # https://fastapi.tiangolo.com/tutorial/sql-databases/
 # https://fastapi.tiangolo.com/advanced/async-sql-databases/
 

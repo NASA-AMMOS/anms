@@ -21,14 +21,11 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from typing import Any
-from typing import Dict
+from typing import Any, Dict
+
+from sqlalchemy import Column, Integer, LargeBinary, String
 
 from anms.models.relational import Model
-from sqlalchemy import Column
-from sqlalchemy import Integer
-from sqlalchemy import String
-from sqlalchemy import LargeBinary
 from anms.shared.transmogrifier import TRANSMORGIFIER
 
 
@@ -48,11 +45,11 @@ class ExecutionSet(Model):
     def as_dict(self) -> Dict[str, Any]:
         dict_obj = {
                     'execution_set_id': getattr(self, 'execution_set_id'),
-                    'nonce_cbor': TRANSMORGIFIER._ace_transcode_just_cbor("0x"+getattr(self, 'nonce_cbor').hex()),        
+                    'nonce_cbor': TRANSMORGIFIER._ace_transcode_just_cbor("0x"+getattr(self, 'nonce_cbor').hex()),
                     'use_desc': getattr(self, 'use_desc'),
                     'agent_id': getattr(self, 'agent_id'),
                     'num_entries': getattr(self, 'num_entries'),
-                    'entries': getattr(self, 'entries')       
+                    'entries': getattr(self, 'entries')
                     }
 
         return dict_obj

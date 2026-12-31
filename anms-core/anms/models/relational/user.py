@@ -22,19 +22,13 @@
 # subcontract 1658085.
 #
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
-from sqlalchemy import (Boolean, Column, DateTime, Integer, String, func,
-                        inspect, select, or_, update)
-from sqlalchemy.dialects import postgresql
+from sqlalchemy import Column, DateTime, Integer, String, exc, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.ext.hybrid import hybrid_property
-from sqlalchemy.orm import Query, Session
-from sqlalchemy import exc
 
 from anms.models.relational import Model, get_async_session
 from anms.shared.config_utils import ConfigBuilder
-
 from anms.shared.opensearch_logger import OpenSearchLogger
 
 logger = OpenSearchLogger(__name__).logger
@@ -78,7 +72,7 @@ class User(Model):
             logger.error(f"SQLAlchemyError: {str(e.args)}")
             return None
         return db_user
-    
+
     @classmethod
     async def get(
             cls, username: str, session: AsyncSession = None
@@ -96,7 +90,7 @@ class User(Model):
                 result = await session.execute(stmt)
         user = result.scalar_one_or_none()
         return user
-    
+
     @classmethod
     async def check_exist(
             cls, username: str, email: str, session: AsyncSession = None
@@ -116,7 +110,7 @@ class User(Model):
                 async with get_async_session() as session:
                     result = await session.execute(stmt)
             rows = result.fetchall()
-            return rows 
+            return rows
         except exc.SQLAlchemyError as e:
             logger.error(f"SQLAlchemyError: {str(e.args)}")
             return None
@@ -128,7 +122,7 @@ class User(Model):
             session: AsyncSession = None
     ) -> bool:
         '''
-        Username is controlled by other system and therefore cannot be updated. 
+        Username is controlled by other system and therefore cannot be updated.
         It is needed for querying purpose only
         '''
         stmt = update(cls).values(new_values).where(func.lower(cls.username) == func.lower(username)).execution_options(synchronize_session="fetch")
@@ -152,7 +146,7 @@ class User(Model):
             logger.error(f"SQLAlchemyError: {str(e.args)}")
             response = 500
         return response
-            
+
     def __repr__(self) -> str:
         return self.as_dict().__repr__()
 
@@ -168,7 +162,7 @@ class User(Model):
     @classmethod
     def get_user_fields(cls):
         return ['first_name', 'last_name', 'username', 'email']
-    
+
     @classmethod
     def get_unique_fields(cls):
         return ['username', 'email']

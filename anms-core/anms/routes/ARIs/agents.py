@@ -22,14 +22,13 @@
 # subcontract 1658085.
 #
 
-from typing import List
 from datetime import datetime, timedelta
+from typing import List
 
-from fastapi import APIRouter, Depends
-from fastapi import status, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi_pagination import Page, Params
 from fastapi_pagination.ext.async_sqlalchemy import paginate
-from sqlalchemy import select, or_, String
+from sqlalchemy import or_, select
 from sqlalchemy.engine import Result
 
 from anms.components.schemas import ARIs
@@ -72,7 +71,7 @@ async def registered_agent_by_name(agent_endpoint_uri: str):
 
 
 @router.get("/search/{query}", status_code=status.HTTP_200_OK, response_model=Page[ARIs.RegisteredAgent])
-async def paged_registered_agents(query: str, params: Params = Depends(), order_by: str = Query("id")):
+async def paged_registered_agents_query(query: str, params: Params = Depends(), order_by: str = Query("id")):
     order_fields = {
         "id": RegisteredAgent.registered_agents_id,
         "agent_endpoint_uri": RegisteredAgent.agent_endpoint_uri,
@@ -85,7 +84,7 @@ async def paged_registered_agents(query: str, params: Params = Depends(), order_
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid order_by field: {order_by}",
         )
-    
+
     async with get_async_session() as session:
         try:
             day = datetime.fromisoformat(query)
@@ -100,7 +99,7 @@ async def paged_registered_agents(query: str, params: Params = Depends(), order_
                     microsecond=0,
                 )
                 end = start + timedelta(minutes=1)
-                
+
             stmt = select(RegisteredAgent).where(
                 or_(
                     RegisteredAgent.first_registered.between(start, end),
@@ -117,4 +116,4 @@ async def paged_registered_agents(query: str, params: Params = Depends(), order_
         return await paginate(session,
                               stmt.order_by(order_fields[order_by]),
                               params)
-    
+

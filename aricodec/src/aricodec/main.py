@@ -22,17 +22,17 @@
 ''' Main entrypoint
 '''
 import argparse
-import logging
 import io
 import json
+import logging
 import sys
-import sqlalchemy
-# from sqlalchemy.orm import Session
-from sqlalchemy.orm.session import Session
 import traceback
-import paho.mqtt.client as mqtt
+
 import ace
-from typing import BinaryIO, List, Set, Union
+import paho.mqtt.client as mqtt
+import sqlalchemy
+
+# from sqlalchemy.orm import Session
 
 LOGGER = logging.getLogger(__name__)
 
@@ -91,7 +91,7 @@ class Executive:
                 LOGGER.info('Reloading one ADM: %s', adm_name)
                 curs = db_conn.execute('''\
 SELECT data_model.name, adm_data.updated_at, adm_data.data
-FROM adm_data 
+FROM adm_data
     INNER JOIN data_model ON adm_data.enumeration = data_model..data_model_id
 WHERE adm_name = ?
 ''', [adm_name])
@@ -103,15 +103,15 @@ WHERE adm_name = ?
 
                 curs = db_conn.execute('''\
 SELECT data_model.name, adm_data.updated_at, adm_data.data
-FROM adm_data 
+FROM adm_data
     INNER JOIN data_model ON adm_data.enumeration = data_model.data_model_id
 ''')
                 for row in curs.all():
                     self._handle_adm(*row)
 
         LOGGER.info('ADMS present for: %s', self._adms.names())
-                    
-    def _handle_adm(self, adm_name, timestamp, data): 
+
+    def _handle_adm(self, adm_name, timestamp, data):
         LOGGER.info('Handling ADM: %s', adm_name)
         LOGGER.info(type(data))
         # LOGGER.info(data.tos())
@@ -126,7 +126,7 @@ FROM adm_data
         res_obj = {}
         res_obj['uri'] = ""
         res_obj['cbor'] = ""
-        
+
         try:
             req_obj = json.loads(msg.payload)
             LOGGER.info('Request %s', req_obj)
@@ -137,7 +137,7 @@ FROM adm_data
             if in_lower.startswith('ari:0x') or in_lower.startswith('0x'):
                 # Binary-to-text mode
                 res_obj['parsedAs'] = 'CBOR'
-    
+
                 if in_lower.startswith('ari:'):
                     in_text = in_text[4:]
 
@@ -148,7 +148,7 @@ FROM adm_data
                     LOGGER.debug('decoded as ARI %s', ari)
                     # ace.nickname.Converter(ace.nickname.Mode.FROM_NN, self._admsSession(self._dbeng), True)(ari)
                     ari = ace.nickname.Converter(ace.nickname.Mode.FROM_NN, self._adms.db_session(), False)(ari)
-                    
+
                 except Exception as err:
                     raise RuntimeError(f"Error decoding from `{in_text}`: {err}") from err
                 res_obj['cbor'] = in_text
@@ -170,7 +170,7 @@ FROM adm_data
             else:
                 # Text-to-binary mode
                 res_obj['parsedAs'] = 'URI'
-                
+
                 try:
                     dec = ace.ari_text.Decoder()
                     ari = dec.decode(io.StringIO(in_text))
@@ -178,7 +178,7 @@ FROM adm_data
                     ari = ace.nickname.Converter(ace.nickname.Mode.FROM_NN, self._adms.db_session(), False)(ari)
                 except Exception as err:
                     raise RuntimeError(f"Error decoding from `{in_text}`: {err}") from err
-                
+
                 # rencoding ari to ensure using non nicknames
                 try:
                     enc = ace.ari_text.Encoder()
@@ -191,7 +191,7 @@ FROM adm_data
                     LOGGER.debug('encoded as text %s', out_text)
                 except Exception as err:
                     raise RuntimeError(f"Error encoding from {ari}: {err}") from err
-              
+
                 res_obj['uri'] = out_text
                 res_obj['ari'] = f"{ari}"
 

@@ -21,7 +21,6 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel
@@ -35,7 +34,7 @@ class ActualParameterBase(BaseModel):
     ap_spec_id: Optional[int] = None
     value_set: Optional[bytes] = None
     use_desc: Optional[str] = None
-    
+
 
 # Additional properties stored in DB
 class ActualParameterInDB(ActualParameterBase):

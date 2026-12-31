@@ -23,8 +23,7 @@
 #
 from typing import Any, Dict, Optional
 
-from sqlalchemy import (Column, Integer, String, select, and_)
-from sqlalchemy import exc
+from sqlalchemy import Column, Integer, String, and_, exc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from anms.models.relational import Model, get_async_session
@@ -43,9 +42,6 @@ class DataModel(Model):
     namespace = Column(String)
     version_name = Column(String)
     use_desc = Column(String)
-    
-    def __repr__(self) -> str:
-        return self.as_dict().__repr__()
 
     def as_dict(self) -> Dict[str, Any]:
         dict_obj = {
@@ -60,7 +56,7 @@ class DataModel(Model):
         '''
         Retrieve all adms
 
-        '''        
+        '''
         stmt = select(cls)
         try:
             if session:
@@ -71,14 +67,14 @@ class DataModel(Model):
         except exc.SQLAlchemyError as e:
             logger.error(f"DataModel::getall SQLAlchemyError: {str(e.args)}")
             return None
-        
+
         data_model_view_rows = result.all()
         data_model_views = None
-        if data_model_view_rows != None:
+        if data_model_view_rows is not None:
             data_model_views = [row['DataModel'] for row in data_model_view_rows]
 
         return data_model_views
-    
+
     @classmethod
     async def get(
             cls, enumeration: Integer,  namespace: String, session: AsyncSession = None
@@ -96,16 +92,12 @@ class DataModel(Model):
                     result = await session.execute(stmt)
         except exc.SQLAlchemyError as e:
             logger.error(f"DataModel::get SQLAlchemyError: {str(e.args)}")
-            return None 
+            return None
 
         data_model_view_row = result.scalar_one_or_none()
         return data_model_view_row
-    
+
     def __repr__(self) -> str:
         return self.as_dict().__repr__()
 
-    def as_dict(self) -> Dict[str, Any]:
-        dict_obj = {
-            c.name: getattr(self, c.name) for c in self.__table__.columns
-        }
-        return dict_obj
+

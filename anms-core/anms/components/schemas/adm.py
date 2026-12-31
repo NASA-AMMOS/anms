@@ -21,9 +21,10 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from typing import Dict, Optional
+from typing import Optional
 
 from pydantic import BaseModel
+
 
 class DataModelSchema(BaseModel):
     data_model_id: int

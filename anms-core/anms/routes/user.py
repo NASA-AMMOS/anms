@@ -21,19 +21,15 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from fastapi import APIRouter, status, Response, Request
+from fastapi import APIRouter, Request, status
 from fastapi.responses import JSONResponse
-import json
-
-from anms.models.relational import user
-from anms.shared.opensearch_logger import OpenSearchLogger
-from anms.models.relational import get_async_session
-from anms.components.schemas.user import UserUpdateBase
-from anms.components.schemas.user import UserBase
 from pydantic import BaseModel, Field
 
+from anms.components.schemas.user import UserBase, UserUpdateBase
+from anms.models.relational import get_async_session, user
+from anms.shared.opensearch_logger import OpenSearchLogger
 
-# Helper function to check if a docker container image is up or not. 
+# Helper function to check if a docker container image is up or not.
 
 
 router = APIRouter(tags=["USER"])
@@ -52,7 +48,7 @@ class UserReturn(UserBase):
 #The below fields are used to store unique fields from ther user table
 
 def is_authorized(request: Request, username: str):
-  x_remote_user = request.headers.get("x-remote-user") 
+  x_remote_user = request.headers.get("x-remote-user")
   return x_remote_user== username
 
 @router.get("/{username}", status_code=status.HTTP_200_OK, responses={200: {"model": UserReturn}})
@@ -60,14 +56,14 @@ async def get_user(username: str):
   response = None
   async with get_async_session() as session:
       result = await User.get(username, session)
-      if result == None:
+      if result is None:
         message = f"{username} does not exist!"
         response = JSONResponse(status_code=404, content={"message": message})
       else:
         response = result
   return response
 
-#create new user  
+#create new user
 @router.post("", status_code=status.HTTP_201_CREATED, responses={409: {"model": Conflict}, 201: {"model": UserReturn}})
 async def create_user(data: UserBase, request: Request):
   data_dict = data.dict()
@@ -80,7 +76,7 @@ async def create_user(data: UserBase, request: Request):
   #   return response
   #Check if username exist or email exist
   rows = await User.check_exist(data_dict["username"], data_dict["email"])
-  if rows == None:
+  if rows is None:
     response = JSONResponse(status_code=500, content={"message": "Internal Server Error"})
     return response
   elif len(rows) > 0:
@@ -92,19 +88,19 @@ async def create_user(data: UserBase, request: Request):
         existing_values["email"] = email
     response = JSONResponse(status_code=409, content={"field": existing_values})
     return response
-  
-  
+
+
   #Creating new user
   create_values = dict()
   for field in data_dict.keys():
     value = data_dict.get(field, "")
     if value != "":
       create_values[field] = value
-  
+
   async with get_async_session() as session:
     result = await User.add_user(create_values, session)
-    
-    if result == None:
+
+    if result is None:
       response = JSONResponse(status_code=500, content={"message": "Internal Server Error"})
     else:
       username = data_dict.get("username", None)
@@ -123,7 +119,7 @@ async def update_user(username: str, data: UserUpdateBase):
 
   #Check if updating unique fields are used by other users
   rows = await User.check_exist(username, data_dict["email"])
-  if rows == None:
+  if rows is None:
     response = JSONResponse(status_code=500, content={"message": "Internal Server Error"})
     return response
   elif len(rows) > 0:
@@ -133,7 +129,7 @@ async def update_user(username: str, data: UserUpdateBase):
       if row_username != username and row_email == data_dict["email"]:
         existing_values["email"] = row_email
         break
-  
+
   if len(existing_values.keys()) > 0:
     response = JSONResponse(status_code=409, content={"field": existing_values})
     return response
@@ -144,7 +140,7 @@ async def update_user(username: str, data: UserUpdateBase):
     value = data_dict.get(field, "")
     if value != "":
       update_values[field] = value
-  
+
   logger.info(f"Update values: {update_values} ")
   async with get_async_session() as session:
     result = await User.update_user(username,update_values, session)
@@ -154,7 +150,8 @@ async def update_user(username: str, data: UserUpdateBase):
       response = JSONResponse(status_code=500, content={"message": "Internal Server Error"})
     else:
       logger.info("Updated successfully")
-      response = JSONResponse(status_code=200, content="") #204 is more approriate, but raising raise RuntimeError("Response content longer than Content-Length")
+      #204 is more approriate, but raising raise RuntimeError("Response content longer than Content-Length")
+      response = JSONResponse(status_code=200, content="")
       #del response.body
   return response
 

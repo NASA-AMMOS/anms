@@ -25,10 +25,9 @@ from typing import Dict
 
 from fastapi import APIRouter
 
-from anms.routes import main, logging, transcoder, system_status, user, alerts, version
-from anms.routes.ARIs import agents, \
-    ari,  reports
+from anms.routes import alerts, logging, main, system_status, transcoder, user, version
 from anms.routes.adms import adm
+from anms.routes.ARIs import agents, ari, reports
 from anms.routes.mappings import RoutesMapper
 
 
@@ -52,7 +51,7 @@ class RoutesRegistry(object):
 
         self.routing_table[RoutesMapper.ari_api_prefix] = ari.router
 
-        
+
         self.routing_table[RoutesMapper.reports_api_prefix] = reports.router
 
         self.routing_table[RoutesMapper.transcoder_api_prefix] = transcoder.router

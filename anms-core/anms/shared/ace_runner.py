@@ -25,6 +25,7 @@ import io
 import threading
 
 import ace
+
 from anms.models.relational import get_session
 from anms.shared.config_utils import ConfigBuilder
 from anms.shared.opensearch_logger import OpenSearchLogger
@@ -48,7 +49,7 @@ def _adm_reload(data_model_name):
             LOGGER.info('Reloading one ADM: %s', data_model_name)
             curs = db_conn.execute('''\
 SELECT adm.data_model_name, adm_data.updated_at, adm_data.data
-FROM adm_data 
+FROM adm_data
 INNER JOIN adm ON adm_data.enumeration = adm.enumeration
 WHERE data_model_name = ?
 ''', [data_model_name])
@@ -60,14 +61,14 @@ WHERE data_model_name = ?
 
             curs = db_conn.execute('''\
 SELECT adm.data_model_name, adm_data.updated_at, adm_data.data
-FROM adm_data 
+FROM adm_data
 INNER JOIN adm ON adm_data.enumeration = adm.enumeration
 ''')
             for row in curs.all():
                 _handle_adm(*row)
 
     LOGGER.info('ADMS present for: %s', LOCALDATA.adms.names())
-                
+
 def _handle_adm(data_model_name, timestamp, data):
     LOGGER.info('Handling ADM: %s', data_model_name)
     LOCALDATA.adms.load_from_data(io.BytesIO(data))

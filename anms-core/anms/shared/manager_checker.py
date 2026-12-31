@@ -20,7 +20,6 @@
 # subcontract 1658085.
 #
 
-import io
 import json
 from threading import Lock
 
@@ -54,8 +53,7 @@ class ManagerChecker:
         with self.lock:
             try:
                 curr_alert = None
-                with open(self.alert_file, 'r') as f:
-                    alerts = json.load(f)
+                alerts = self.alert_file
                 curr_alert = alerts.get(str(index))
                 if curr_alert:
                     logger.info(f"ACK {index}")
@@ -70,7 +68,12 @@ class ManagerChecker:
         data = {}
         with self.lock:
             try:
-                data = json.load(self.alert_file)
+                if isinstance(self.alert_file, dict):
+                    data = self.alert_file
+                elif isinstance(self.alert_file, str):
+                    data = json.loads(self.alert_file)
+                else:
+                    data = json.load(self.alert_file)
                 return data
             except Exception as e:
                 logger.exception(f"Error occurred while loading alerts: {e}")
@@ -83,7 +86,7 @@ class ManagerChecker:
         curr_alerts = self.get_alerts()
         with self.lock:
             try:
-                # TODO enhancement compare manager known agents vs database known agents 
+                # TODO enhancement compare manager known agents vs database known agents
                 logger.info('checking agents list')
                 url = nm_url + "/agents"
                 async with httpx.AsyncClient() as client:

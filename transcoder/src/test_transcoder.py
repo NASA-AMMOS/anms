@@ -20,18 +20,12 @@
 # subcontract 1658085.
 #
 
-from io import StringIO
-import io
 import json
 import logging
-from pickle import TRUE
 import time
-from ampAriObj import AmpAriObj
-from ampUri import AmpUri
+
 import transmogrifier
-
-import pytest
-
+from ampUri import AmpUri
 
 
 def load_json():
@@ -43,7 +37,6 @@ def load_json():
 def test_transcoder_from_cbor(caplog):
     caplog.set_level('INFO')
     data = load_json()
-    results = []
     logging.basicConfig(level=logging.INFO)
     logging.info("%s",'Start of Test!')
     tm = transmogrifier.Transmogrifier()
@@ -63,7 +56,7 @@ def test_transcoder_from_cbor(caplog):
     while(caplog.records != []):
         time.sleep(1)
         currLog = caplog.records.pop()
-        
+
         if "json from codex" in currLog.msg:
             codexJson = json.loads(currLog.args[0])
             print(codexJson)
@@ -76,7 +69,6 @@ def test_transcoder_from_cbor(caplog):
 def test_transcoder_from_uri(caplog):
     caplog.set_level('INFO')
     data = load_json()
-    results = []
     logging.basicConfig(level=logging.INFO)
     logging.info("%s",'Start of Test!')
     tm = transmogrifier.Transmogrifier()
@@ -96,10 +88,10 @@ def test_transcoder_from_uri(caplog):
     while(caplog.records != []):
         time.sleep(1)
         currLog = caplog.records.pop()
-        
+
         if "json from codex" in currLog.msg:
             codexJson = json.loads(currLog.args[0])
-           
+
             for d in data:
                 if "comment" in d: # skipping commented test
                     continue

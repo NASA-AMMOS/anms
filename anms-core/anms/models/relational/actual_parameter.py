@@ -21,14 +21,11 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from typing import Any
-from typing import Dict
+from typing import Any, Dict
+
+from sqlalchemy import Column, Integer, LargeBinary, String
 
 from anms.models.relational import Model
-from sqlalchemy import Column
-from sqlalchemy import Integer
-from sqlalchemy import String
-from sqlalchemy import LargeBinary
 
 
 # class for vw_ctrl_definition used for build ari
@@ -38,8 +35,8 @@ class ActualParameter(Model):
     fp_spec_id = Column(Integer)
     num_parms = Column(Integer)
     use_desc = Column(String)
-    parameters = Column(LargeBinary) # formal parameters 
-    value_set = Column(LargeBinary) # actual parameters 
+    parameters = Column(LargeBinary) # formal parameters
+    value_set = Column(LargeBinary) # actual parameters
 
     def __repr__(self) -> str:
         return self.as_dict().__repr__()

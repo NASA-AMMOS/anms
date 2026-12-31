@@ -21,15 +21,15 @@
 # the prime contract 80NM0018D0004 between the Caltech and NASA under
 # subcontract 1658085.
 #
-from typing import Dict
-
-from fastapi import APIRouter, Depends, status
 import datetime
 import logging
+from typing import Dict
+
 import pydash as _
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from anms.components.injects import (get_async_session_inject)
+from anms.components.injects import get_async_session_inject
 from anms.components.schemas.logging import LoggingMessageBase, LoggingQueryModel
 from anms.shared.opensearch_logger import OpenSearchLogger
 
