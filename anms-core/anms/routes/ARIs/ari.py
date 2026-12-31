@@ -47,10 +47,12 @@ logger = OpenSearchLogger(__name__, log_console=True)
 
 router = APIRouter(tags=["ARIs"])
 
-#Note: this patch is needed due to bool('False') is True
+# Note: this patch is needed due to bool('False') is True
 bool_convert = {"True": True, "False": False}
+
+
 async def _generate_aris(ari_id):
-    obj_metadata_id, obj_id, actual = ari_id.split('.')
+    obj_metadata_id, obj_id, actual = ari_id.split(".")
     stmt = select(ARI).where(and_(ARI.obj_metadata_id == int(obj_metadata_id), ARI.obj_id == int(obj_id), ARI.actual == bool_convert[actual]))
 
     async with get_async_session() as session:
@@ -64,7 +66,7 @@ async def _generate_aris(ari_id):
             return None
 
         if ari is not None:
-            if ari.parm_id is None and ari.actual: # has no paramterized
+            if ari.parm_id is None and ari.actual:  # has no paramterized
                 display = "ari://" + ari.namespace + "/" + ari.data_model_name + "/" + ari.type_name + "/" + ari.name
                 curr_ari = ari
                 curr_ari.display = display
@@ -74,48 +76,46 @@ async def _generate_aris(ari_id):
             else:
                 if ari.actual:  # has params and an actual ari
                     a_parm_values = []
-                    actual_parameter: Result = await session.scalars(
-                        select(ActualParameter).where(ActualParameter.ap_spec_id == ari.parm_id))
+                    actual_parameter: Result = await session.scalars(select(ActualParameter).where(ActualParameter.ap_spec_id == ari.parm_id))
 
                     actual_param = actual_parameter.all()[0]
-                    formal_param = actual_parameter.parameters.decode('utf-8').split(",")
+                    formal_param = actual_parameter.parameters.decode("utf-8").split(",")
                     type_names = []
                     param_names = []
                     # TODO look at nested parameters
-                    for param   in formal_param.split(','):
+                    for param in formal_param.split(","):
                         param = param.upper()
-                        param_split = param.split('/')
+                        param_split = param.split("/")
                         if len(param_split) > 1:
-                            type_names.append('/'.join(param_split[:-1]))
+                            type_names.append("/".join(param_split[:-1]))
                         else:
-                            type_names.append('')
+                            type_names.append("")
                         param_names.append(param_split[-1])
                     # value_set
-                    a_parm_values = actual_param.value_set.decode('utf-8')
+                    a_parm_values = actual_param.value_set.decode("utf-8")
 
-                    results = "ari://" + ari.namespace + "/"  + ari.data_model_name + "/" + ari.type_name + "/" + ari.name
+                    results = "ari://" + ari.namespace + "/" + ari.data_model_name + "/" + ari.type_name + "/" + ari.name
                     if a_parm_values:
-                        results = results+ "(" + a_parm_values + ")"
+                        results = results + "(" + a_parm_values + ")"
                     curr_ari = ari
                     curr_ari.display = results
                     curr_ari.param_names = param_names
                     curr_ari.param_types = type_names
                     return curr_ari
                 else:  # has params and is formal ari
-                    formal_parameter: Result = await session.scalars(
-                        select(FormalParameter).where(FormalParameter.fp_spec_id == ari.parm_id))
+                    formal_parameter: Result = await session.scalars(select(FormalParameter).where(FormalParameter.fp_spec_id == ari.parm_id))
                     formal_param = formal_parameter.all()[0]
-                    formal_param = formal_param.parameters.decode('utf-8')
+                    formal_param = formal_param.parameters.decode("utf-8")
                     type_names = []
                     param_names = []
                     # TODO look at nested parameters
-                    for param   in formal_param.split(','):
+                    for param in formal_param.split(","):
                         param = param.upper()
-                        param_split = param.split('/')
+                        param_split = param.split("/")
                         if len(param_split) > 1:
-                            type_names.append('/'.join(param_split[:-1]))
+                            type_names.append("/".join(param_split[:-1]))
                         else:
-                            type_names.append('')
+                            type_names.append("")
                         param_names.append(param_split[-1])
 
                     display = "ari://" + ari.namespace + "/" + ari.data_model_name + "/" + ari.type_name + "/" + ari.name + "(" + str(formal_param) + ")"
@@ -125,6 +125,7 @@ async def _generate_aris(ari_id):
                     curr_ari.param_types = type_names
                     return curr_ari
         return None
+
 
 # for chaching the display names of ari
 class ResourceCache(LFUCache):
@@ -143,7 +144,6 @@ async def paged_ARI(params: Params = Depends()):
         return await paginate(session, select(ARI), params)
 
 
-
 @router.get("/all", status_code=status.HTTP_200_OK, response_model=List[ARIs.ARI])
 async def all_ARI():
     stmt = select(ARI)
@@ -151,7 +151,11 @@ async def all_ARI():
     async with get_async_session() as session:
         result: Result = await session.scalars(stmt)
         for ari in result.all():
-            display = "ari://"+ ari.namespace+ "/" + ari.data_model_name + "/" + ari.type_name + "/" + ari.name  if ari.parm_id is None else "ari://" + ari.namespace+ ":" + ari.data_model_name + "/" + ari.type_name + "/" + ari.name + "(has parameters)"
+            display = (
+                "ari://" + ari.namespace + "/" + ari.data_model_name + "/" + ari.type_name + "/" + ari.name
+                if ari.parm_id is None
+                else "ari://" + ari.namespace + ":" + ari.data_model_name + "/" + ari.type_name + "/" + ari.name + "(has parameters)"
+            )
             curr_ari = ari
             curr_ari.display = display
             final_result.append(curr_ari)
@@ -167,7 +171,7 @@ async def all_ARI_display(type: Optional[str] = None):
     async with get_async_session() as session:
         result: Result = await session.scalars(stmt)
         for ari in result.all():
-            if not ari.actual and ari.parm_id is None: # if is a formal ari with no parameters just need actual ari
+            if not ari.actual and ari.parm_id is None:  # if is a formal ari with no parameters just need actual ari
                 continue
             key = str(ari.obj_metadata_id) + "." + str(ari.obj_id) + "." + str(ari.actual)
             response = await resource_cache[key]
@@ -179,8 +183,7 @@ async def all_ARI_display(type: Optional[str] = None):
     return ret
 
 
-@router.get("/id/display/{obj_metadata_id}/{obj_id}", status_code=status.HTTP_200_OK,
-            response_model=List[ARIs.ARIDisplayAndParams])
+@router.get("/id/display/{obj_metadata_id}/{obj_id}", status_code=status.HTTP_200_OK, response_model=List[ARIs.ARIDisplayAndParams])
 async def ari_display_by_id(obj_metadata_id: int, obj_id: int):
     key = str(obj_metadata_id) + "." + str(obj_id) + ".{actual}"
     res = await resource_cache[key.format(actual=True)]
@@ -188,7 +191,7 @@ async def ari_display_by_id(obj_metadata_id: int, obj_id: int):
         res = await resource_cache[key.format(actual=False)]
     if res is None:
         logger.warn(f"ari_display_by_id key: {key} has None value")
-        return[ARIs.ARIDisplayAndParams]
+        return [ARIs.ARIDisplayAndParams]
     return [res]
 
 

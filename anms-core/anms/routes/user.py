@@ -150,7 +150,8 @@ async def update_user(username: str, data: UserUpdateBase):
       response = JSONResponse(status_code=500, content={"message": "Internal Server Error"})
     else:
       logger.info("Updated successfully")
-      response = JSONResponse(status_code=200, content="") #204 is more approriate, but raising raise RuntimeError("Response content longer than Content-Length")
+      #204 is more approriate, but raising raise RuntimeError("Response content longer than Content-Length")
+      response = JSONResponse(status_code=200, content="")
       #del response.body
   return response
 

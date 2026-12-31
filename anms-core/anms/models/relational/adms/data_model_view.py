@@ -43,9 +43,6 @@ class DataModel(Model):
     version_name = Column(String)
     use_desc = Column(String)
 
-    def __repr__(self) -> str:
-        return self.as_dict().__repr__()
-
     def as_dict(self) -> Dict[str, Any]:
         dict_obj = {
             c.name: getattr(self, c.name) for c in self.__table__.columns

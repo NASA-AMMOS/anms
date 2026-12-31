@@ -57,10 +57,8 @@ class AdmData(Model):
             session: AsyncSession = None
     ) -> Optional["AdmData"]:
 
-        created_session = False
         if session is None:
             session = get_async_session()
-            created_session = True
 
         try:
             admdata = AdmData()

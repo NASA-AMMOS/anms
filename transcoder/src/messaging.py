@@ -24,6 +24,10 @@ import logging
 import paho.mqtt.client as mqtt
 
 
+def _on_connect(client, userdata, flags, rc):
+    if (userdata):
+        client.subscribe(userdata)
+
 class Messaging:
     """ This is a wrapper for the mqtt client. """
 
@@ -38,7 +42,7 @@ class Messaging:
             self.client = mqtt.Client()
 
         self.client.enable_logger()
-        self.client.on_connect = on_connect
+        self.client.on_connect = _on_connect
 
         if (subscription):
             self.client.user_data_set(subscription)
@@ -89,7 +93,5 @@ class Messaging:
     def loop_start(self):
         self.client.loop_start()
 
-def on_connect(client, userdata, flags, rc):
-    if (userdata):
-        client.subscribe(userdata)
+
 

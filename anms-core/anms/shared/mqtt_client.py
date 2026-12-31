@@ -21,7 +21,7 @@
 #
 import json
 import time
-from threading import *
+from threading import Thread
 
 from paho import mqtt
 
